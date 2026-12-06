@@ -11,7 +11,7 @@ Copyright © 2026 Stewart Dunn.
 
 To credit this work under CC BY 4.0, a line such as this is enough:
 
-> Psion EPOC file formats, by Stewart Dunn, https://github.com/stewie66/Psion-EPOC-File-Formats-, CC BY 4.0.
+> Psion EPOC file formats, by Stewart Dunn, https://github.com/stewie66/Psion-EPOC-File-Formats, CC BY 4.0.
 
 The licences cover only what was made for this project. They do not grant rights to
 anything owned by others, listed below.
