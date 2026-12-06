@@ -1,0 +1,3 @@
+samples/** binary
+samples/README.md text
+*.png binary

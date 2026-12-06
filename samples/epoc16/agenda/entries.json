@@ -1,0 +1,140 @@
+{
+ "new_lists": [
+  "Shopping"
+ ],
+ "entries": [
+  {
+   "type": "timed",
+   "date": "1993-07-05",
+   "start": "09:00",
+   "duration_minutes": 90,
+   "text": "Accents: é ü ñ £ ½ ° ß Å",
+   "year_view": true,
+   "symbol": "M",
+   "alarm": {
+    "days_before": 1,
+    "time": "18:30",
+    "sound": "chimes"
+   },
+   "memo": {
+    "text": "First paragraph.\nSecond: café costs £3½.\n\nFourth after a blank line."
+   }
+  },
+  {
+   "type": "timed",
+   "date": "1993-07-05",
+   "start": "11:00",
+   "duration_minutes": 30,
+   "text": "Bold italic underline",
+   "style": {
+    "bold": true,
+    "italic": true,
+    "underline": true
+   }
+  },
+  {
+   "type": "untimed",
+   "date": "1993-07-05",
+   "text": "Untimed from script"
+  },
+  {
+   "type": "timed",
+   "date": "1993-07-05",
+   "start": "14:00",
+   "duration_minutes": 0,
+   "text": "Daily until 7 July",
+   "repeat": {
+    "frequency": "daily",
+    "until": "1993-07-07"
+   }
+  },
+  {
+   "type": "timed",
+   "date": "1993-07-05",
+   "start": "15:00",
+   "duration_minutes": 15,
+   "text": "Tue Thu with exception",
+   "repeat": {
+    "frequency": "weekly",
+    "weekdays": [
+     "tue",
+     "thu"
+    ],
+    "exceptions": [
+     "1993-07-08"
+    ]
+   }
+  },
+  {
+   "type": "timed",
+   "date": "1992-02-29",
+   "start": "16:00",
+   "duration_minutes": 15,
+   "text": "Leap yearly",
+   "repeat": {
+    "frequency": "yearly"
+   }
+  },
+  {
+   "type": "timed",
+   "date": "1993-01-31",
+   "start": "17:00",
+   "duration_minutes": 15,
+   "text": "Monthly 31st",
+   "repeat": {
+    "frequency": "monthly-by-date",
+    "month_days": [
+     31
+    ]
+   }
+  },
+  {
+   "type": "timed",
+   "date": "1993-07-05",
+   "start": "18:00",
+   "duration_minutes": 15,
+   "text": "LONG 12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345 END"
+  },
+  {
+   "type": "anniversary",
+   "date": "1993-07-05",
+   "text": "Scripted anniversary",
+   "start_year": 1900,
+   "show_years": true,
+   "alarm": {
+    "days_before": 7,
+    "time": "08:00",
+    "sound": "silent"
+   }
+  },
+  {
+   "type": "anniversary",
+   "date": "1992-02-29",
+   "text": "Leap anniversary",
+   "start_year": 1992,
+   "show_start_year": true
+  },
+  {
+   "type": "todo",
+   "list": "Shopping",
+   "text": "Buy milk",
+   "priority": 1,
+   "due": "1993-07-10",
+   "show_from": "1993-07-03"
+  },
+  {
+   "type": "todo",
+   "list": "Shopping",
+   "text": "Done item",
+   "priority": 2,
+   "crossed_out": true,
+   "crossed_out_on": "1993-07-02"
+  },
+  {
+   "type": "todo",
+   "list": 0,
+   "text": "Default list item",
+   "priority": 9
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "psion-epoc-emulator-scripts",
+  "private": true,
+  "description": "Drives Joe Haines' web Psion emulator (joehaines.com/psion) with Playwright: makes sample files in Psion applications and opens files to check that the Psion accepts them.",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,14 @@
+{"entries": [
+ {"type":"timed","date":"1991-09-04","start":"09:00","duration_minutes":45,"text":"Script event é ü £ ½","alarm":{"days_before":1,"time":"18:00"}},
+ {"type":"note","date":"1991-09-04","text":"Script day note","position":0},
+ {"type":"timed","date":"1988-02-29","start":"08:00","duration_minutes":60,"text":"yearly leap","repeat":{"frequency":"yearly"}},
+ {"type":"timed","date":"1991-08-31","start":"09:00","duration_minutes":60,"text":"monthly 31","repeat":{"frequency":"monthly-by-date"}},
+ {"type":"timed","date":"1991-08-29","start":"10:00","duration_minutes":60,"text":"fifth thu","repeat":{"frequency":"monthly-by-day"}},
+ {"type":"timed","date":"1991-08-25","start":"11:00","duration_minutes":60,"text":"fourth sun","repeat":{"frequency":"monthly-by-day"}},
+ {"type":"timed","date":"1991-10-07","start":"12:00","duration_minutes":60,"text":"workdays 2","repeat":{"frequency":"workdays","interval":2,"until":"1991-10-18"}},
+ {"type":"timed","date":"1991-11-04","start":"13:00","duration_minutes":60,"text":"daily 3","repeat":{"frequency":"daily","interval":3,"until":"1991-11-10"}},
+ {"type":"note","date":"1990-12-25","text":"yearly note","position":0,"repeat":{"frequency":"yearly"}},
+ {"type":"todo","priority":1,"position":0,"text":"Script todo one"},
+ {"type":"todo","priority":1,"position":2,"text":"Script todo two"},
+ {"type":"todo","priority":9,"position":0,"text":"Script todo nine"}
+]}
