@@ -31,6 +31,17 @@ build, 30 November).
 | To-do view: zoom, wrap, toolbar, list order, sort orders, manual insert, list delete | Stream changes recorded in [epoc32/agenda.md](epoc32/agenda.md#to-do-view-and-notes) |
 | Embedded Word, Sheet, Sketch and Record objects and a day sketch made in Agenda | Decoded; contents matched what was typed (`S5_OBJECTS`) |
 
+Real Series 5 diary (68 KB, model 01015400, not included) and emulated Series 5mx (web
+emulator driven with Playwright), 3 and 9 December 2026, for Agendex.
+
+| Test | Result |
+| --- | --- |
+| Real diary, 239 live and 50 deleted entries | Every cluster read exactly once deleted entries were read without a text section |
+| 69 embedded Word memos in the real diary | All decoded |
+| Bold word typed in an entry on the 5mx (Ctrl+B in the entry dialog) | Stored inline with the markup flag set, in the Word formatting layout; read exactly (`S5MX_FORMATTED`) |
+| Entry deleted on the 5mx, file saved | Removed from the file, no deleted record left |
+| New entries on the 5mx | Carry extended data (attribute 0x1000) |
+
 ### Data
 
 Emulated Series 5mx ROM 1.05(260) and a real Series 5, 2 to 6 December.

@@ -4,8 +4,9 @@ Usage: python3 psion_agenda.py <agenda file>
 Tested on the sample files in Psion's ER5 SDK and on files saved by Agenda on an
 emulated Series 7 (ER5) and an emulated Series 5 (ROM 1.01(145)). Not tested on
 real hardware.
-Limits: no styled inline text, no attendee records, no pending TOC deltas. Records it
-cannot decode are listed in 'problems'; entries marked deleted are listed in 'skipped'.
+Limits: no inline style data (style flag), no attendee records, no pending TOC deltas.
+Inline formatting (markup flag) is read. Records it cannot decode are listed in
+'problems'; entries marked deleted (stored without text) are listed in 'skipped'.
 Objects embedded in entry text are read by psion_objects.py.
 """
 import struct, sys, datetime as dt
@@ -101,6 +102,39 @@ def repeat(r):
     if r.u8(): d['exceptions']=[r.date() for _ in range(r.card())]
     return d
 
+def inline_markup(r):
+    """Formatting stored inline (markup flag non-zero): the same layout as a text
+    stream's formatting (OBJECTS.md, "Formatting"), just before the text. Returns the
+    paragraphs as (length, character runs as (length, character list))."""
+    import psion_objects as po
+    c=po.Cursor(bytes(r.b),r.p)
+    styled=c.u16()
+    if styled not in (0,1): raise ValueError('bad inline markup flag %d'%styled)
+    types={}
+    for _ in c.count(c.u8(),4):
+        number=c.u32(); para=po.para_list(c); style=c.u8() if styled else None
+        types[number]=(para,style,po.char_list(c))
+    paragraphs=[]
+    for _ in c.count(c.u32(),5):
+        length,kind=c.u32(),c.u8()
+        if kind==0:
+            po.para_list(c)
+            if styled: c.u8()
+            paragraphs.append([length,c.u32()])
+        elif kind in types: paragraphs.append([length,0])
+        else: raise ValueError('unknown inline paragraph type %d'%kind)
+    runs=[]
+    for _ in c.count(c.u32(),9):
+        kind,length,chars=c.u8(),c.u32(),po.char_list(c)
+        if kind!=0: raise ValueError('inline formatting refers to an object')
+        runs.append((length,chars))
+    r.p=c.p
+    out,i=[],0
+    for length,n in paragraphs:
+        out.append((length,runs[i:i+n])); i+=n
+    if i!=len(runs): raise ValueError('inline markup run count mismatch')
+    return out
+
 def entry(r):
     t=r.u8()
     if t>3: raise ValueError('bad entry type %d at %d'%(t,r.p-1))
@@ -109,9 +143,11 @@ def entry(r):
     if a&0x0002: e['repeat']=repeat(r)
     if a&0x0080: e['symbol']=chr(r.u16())
     if a&0x0010: e['alarm']=dict(sound=r.desc(),preMinutes=r.u32())
-    if r.u8():
+    if e['repl']['deleted']:
+        e['tombstone']=True       # a deleted entry has no text section
+    elif r.u8():
         if r.u8()!=0: raise ValueError('styled inline text: style data not decoded')
-        if r.u8()!=0: raise ValueError('inline markup data not decoded')
+        if r.u8()!=0: e['markup']=inline_markup(r)
         e['text']=r.raw(r.card()).decode('cp1252','replace')
     else: e['textStream']=r.u32()
     if t==0: e.update(start=r.datetime(),end=r.datetime())

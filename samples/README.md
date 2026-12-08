@@ -14,6 +14,7 @@ memory card. Format: [docs/epoc32/agenda.md](../docs/epoc32/agenda.md).
 
 | File | Origin | Entries |
 | --- | --- | --- |
+| `S5MX_FORMATTED` | Made on an emulated Series 5mx from `S5_BLANK`: a plain entry, an entry with a bold word, and a deleted entry | 2 |
 | `S5_BLANK` | New file created on the emulated Series 5 (English, ROM 1.01(145)): template for export | 0 |
 | `S5_NATIVE_REPEATS` | Five repeats created in Agenda | 5 |
 | `S5_TYPED` | Created and saved by Agenda | 7 |
@@ -21,6 +22,16 @@ memory card. Format: [docs/epoc32/agenda.md](../docs/epoc32/agenda.md).
 | `S5_TODO` | Three to-do lists in changed page order, manual order, priorities, a dated and a crossed-out to-do | 8 |
 | `S5_SCRIPT` | `S5_TYPED` plus 16 script-written test entries; opened in Agenda | 23 |
 | `S5_SCRIPT_SAVED` | `S5_SCRIPT` after crossing out the 600-character entry and saving in Agenda | 23 |
+
+### Expected contents of `S5MX_FORMATTED`
+
+Made on 9 December 2026 in the web emulator's Series 5mx, from `S5_BLANK`.
+
+| Entry | Date | Details |
+| --- | --- | --- |
+| `Plain entry` | 8 Dec 2026, 09:00 to 10:00 | plain inline text |
+| `Bold word` | 9 Dec 2026, 09:00 to 10:00 | "word" bold, stored as inline formatting |
+| (deleted) | 13 Dec 2026 | typed `Delete me`, deleted on the 5mx; not in the file |
 
 ### Expected contents of `S5_NATIVE_REPEATS`
 

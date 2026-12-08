@@ -98,13 +98,16 @@ Every entry starts with these, in this order.
 | symbol | u16 character | attribute 0x0080 |
 | alarm sound | descriptor, may be empty | attribute 0x0010 |
 | alarm pre-time | u32, see Alarm time | attribute 0x0010 |
-| inline flag | u8, non-zero = text follows here | always |
+| inline flag | u8, non-zero = text follows here | not deleted |
 | style flag | u8: 0 = no style data | inline |
 | markup flag | u8: 0 = no markup data | inline |
+| markup | formatting block, below | markup flag non-zero |
 | text | plain text | inline |
 | text stream id | u32 | not inline |
 
-The layouts of non-zero style and markup data in **inline** text are not decoded (Open); formatting in external text streams is described in [objects.md](objects.md). Report such an entry as unreadable and skip the **whole cluster remainder**, because its length is unknown.
+**Deleted entries have no text section.** When the deleted byte is non-zero, the inline flag, the style and markup flags, the text and the text stream id are all absent: the type-specific fields follow the alarm (or the last field present before it) directly. Verified on a real Series 5 diary: all 50 deleted entries (47 appointments, 3 anniversaries, each with extended data) read exactly with this rule, and reading text there had produced "styled inline text" and "bad entry type" failures. Agenda on an emulated Series 5mx removed a deleted entry from the file outright, so deleted entries are probably kept for PC synchronisation (Open).
+
+**Inline formatting** (markup flag non-zero) is a formatting block in the Word formatting layout ([word.md](word.md#formatting)): u16 styled, shared paragraph types, paragraphs, then character runs. The text follows it. Verified on an emulated Series 5mx with one bold word (`samples/epoc32/agenda/S5MX_FORMATTED`): styled 0, no shared types, one paragraph of 10 characters with 3 runs, then runs of 5 (plain), 4 (code 0x1E bold, value 1) and 1 (the paragraph end). A run of kind 1 (an object) has not been seen inline; reject it. Non-zero **style** data in inline text is still not decoded (Open): report such an entry as unreadable and skip the **whole cluster remainder**, because its length is unknown.
 
 ### Attribute bits
 
@@ -309,7 +312,7 @@ Build and trust the importer first. Agenda on an emulated Series 5 and Series 7 
 3. Read the root dictionary, then the model index (UID 0x100000F1).
 4. Read each to-do list stream named by the to-do list index.
 5. Read each cluster named by the cluster index. Resolve external text streams. Entries come before the extended data blocks, so a failure there must not lose them.
-6. Skip entries whose deleted byte is non-zero (meaning inferred).
+6. Skip entries whose deleted byte is non-zero; they have no text section (see Common entry fields). Report them.
 7. Report anything unreadable by cluster and offset. Never drop data silently.
 
 ### Calendar field mapping
@@ -478,11 +481,11 @@ Also keep a copy of a completely empty Agenda file from the same machine.
 | --- | --- |
 | Does a Series 5 on real hardware, or on other ROM versions, use the same layouts? | yes on the emulated ROM 1.01(145); read a sample from a real machine |
 | Character set | é £ ü display on both emulators; € displayed on the Series 7 but not the Series 5, so replace it (for example with EUR) when exporting to a Series 5 |
-| Styled inline text | bold note. Lead: the Word formatting layout ([word.md](word.md#formatting)) is also used for rich text in other applications; Agenda's inline style and markup data may be the same |
+| Inline style data (style flag non-zero) | an entry with a paragraph style. Inline markup is decoded: it is the Word formatting layout, as the earlier lead suggested |
 | Day note dates, times and alarm base | confirmed on the emulated Series 5: day note alarm base 0xFFFF, dialog showed the written time |
 | Monthly and yearly intervals above 1; weekly first-day bits 8 and 16; an empty monthly-by-days mask | exception cases |
 | How a moved repeat instance is stored | exception sample |
-| Meaning of the deleted byte and change count | compare before and after deleting |
+| When Agenda keeps a deleted entry, and the change count | a file synchronised with PsiWin, before and after deleting; the deleted layout itself is verified |
 | Frame word when no stream crosses; pending TOC deltas | large or recently edited files |
 | Whether Agenda accepts a rewritten, compact store | yes on the Series 5 and Series 7 emulators; check on real hardware |
 
