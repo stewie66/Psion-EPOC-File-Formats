@@ -36,17 +36,19 @@ def parse_schema(b):
     return cols, clustering, manager
 
 def parse_labels(b):
-    """Label stream: u32 schema stream, u32 n + n column ids, 5 zero bytes, 02, table name,
-    u32 last column number, cardinality count, then per label: name, u8 type,
+    """Label stream: u32 schema stream, u32 n + n column ids, u8 sorted, u32 n + n sort columns
+    (u32 column number, u8 open), 02, table name, u32 last column number, cardinality count, then per label: name, u8 type,
     u32 column number, i32 max length (-1 unless Text), 16 bytes of settings."""
     r = sc.R(b)
-    schema = r.u32(); [r.u32() for _ in range(r.u32())]; r.raw(6); r.desc(); r.u32()
+    schema = r.u32(); [r.u32() for _ in range(r.u32())]
+    r.u8(); sort = [(r.u32(), r.u8()) for _ in range(r.u32())]
+    r.u8(); r.desc(); r.u32()
     labels = []
     for _ in range(r.card()):
         labels.append(dict(name=r.desc(), type=r.u8(), column=r.u32(),
                            maxlen=struct.unpack('<i', r.raw(4))[0], settings=r.raw(16)))
     assert r.end(), 'bytes left after the labels'
-    return schema, labels
+    return schema, labels, sort
 
 def memo(b):
     if b.endswith(b'\x06'): b = b[:-1]
@@ -94,7 +96,7 @@ def read(path):
     s = sc.Store(path)
     r = sc.R(s.stream(s.root))
     root = dict((r.u32(), r.u32()) for _ in range(r.card()))
-    schema_id, labels = parse_labels(s.stream(root[UID_LABELS]))
+    schema_id, labels, sort = parse_labels(s.stream(root[UID_LABELS]))
     cols, clustering, manager = parse_schema(s.stream(schema_id))
     m = sc.R(s.stream(manager)); cluster = m.u32(); m.u32(); count = m.card()
     index = {c['name'].lower(): i for i, c in enumerate(cols)}

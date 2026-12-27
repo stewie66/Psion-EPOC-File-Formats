@@ -49,12 +49,21 @@ when it added an entry to a file written to these rules. **Verified.**
 | --- | --- | --- | --- |
 | schema stream | u32 | 2 | Verified |
 | listed count, ids | u32, u32 × n | Column numbers; 1 to 8 in files from the default template, empty in files whose labels were all made by hand. Meaning open | Open; kept, filtered to columns still used |
-| reserved | 5 bytes | zero | Open |
+| sorted | u8 | 1 when sort columns follow, otherwise 0 | Verified for reading |
+| sort count | u32 | How many columns the entries are sorted by; 0 in unsorted files | Verified for reading |
+| sort columns | (u32, u8) × n | Column number, then a byte that was 0 in every file seen, perhaps the direction | Column number verified for reading; the byte is open |
 | tag | u8 | `02` | Open |
 | table name | descriptor | `Table1` | Verified |
 | last column | u32 | Highest column number ever used; new labels take the next | Verified |
 | label count | cardinality | | Verified |
 | labels | | below | Verified |
+
+**Sorted files.** The sort columns are first to last: `01 02000000 09000000 00 0A000000 00 02`
+sorts by columns 9 and 10. None of the samples here is sorted. The layout comes from three of
+the example files on a Series 7 (Gardening has one sort column, Books and Albums two; Psion's
+files, not included), with Recipes, which isn't sorted, for comparison. A reader that takes
+these fields as six fixed bytes looks for the table name in the wrong place and fails on a
+sorted file.
 
 Each label: descriptor name; u8 type (the DBMS column type below); u32 column number;
 i32 maximum length (Text labels, 1 to 255; −1 otherwise); 16 bytes of settings.
@@ -70,7 +79,13 @@ a limit. **Open**; keep each label's bytes and give new labels the common ones.
 
 `69 00 00 10 00 01 00 00 00 02`, descriptor table name, cardinality column count, the
 columns, then cardinality clustering (16), u32 record manager stream (4), u8 index
-count (0). **Verified.** No sample has an index.
+count (0). **Verified.** No sample here has an index.
+
+A sorted file has an index definition in place of that zero: in the Series 7 example files, one
+named `Index1` over the sort columns (`ColA9` and `ColA10`), with the index itself in further
+streams. The layout of both is **Open**. The entries can be read without them. A writer that
+changes a sorted file must rebuild the index, or leave out the index, its definition and the
+sort columns; neither has been tested. Never save changed entries with the old index.
 
 Each column: descriptor name, u8 type, u8 attributes (0), and for Text8 a u8 maximum
 length. Each label has a `ColA<n>` column holding its value. Text and Memo labels also
@@ -194,6 +209,8 @@ real Series 5 file. **Open**, apart from bytes 16 to 19.
 
 - Writing formatting and embedded objects (reading is verified).
 - The listed column ids in the label stream, and the label settings bytes.
+- The byte after each sort column (a file sorted in descending order would show whether it is
+  the direction), the index definition and the index streams.
 - Fonts and the view settings (Data's View and Preferences dialogs).
 - Whether Data on a Series 5 moves memos out of line at 256 bytes, as the netBook files suggest.
 - Text16 and LongText16 columns (none of the samples have them).

@@ -36,6 +36,18 @@ check('memos', [len(x['Notes']) for x in e('data-resaved/MEMOS-saved-by-data')],
 check('data added', e('data-resaved/BOOKS-saved-by-data')[6],
       {'Title': 'Psion Book', 'Year': -100, 'Rating': -100.0, 'Bought': d(2026, 12, 5), 'Read': False, 'Notes': ''})
 
+# Sorted files list the sort columns in the label stream. The bytes are those noted from the
+# Series 7's example files, which can't be included, put into a genuine label stream.
+import storecore as sc
+store = sc.Store(s('real-device/types.dat')); root_stream = sc.R(store.stream(store.root))
+label_stream = store.stream(dict((root_stream.u32(), root_stream.u32()) for _ in range(root_stream.card()))[s5data.UID_LABELS])
+at = 8 + 4 * int.from_bytes(label_stream[4:8], 'little')
+check('unsorted', label_stream[at:at + 6], bytes([0, 0, 0, 0, 0, 2]))
+plain = s5data.parse_labels(label_stream)
+for name, sort, want in [('one', '01 01000000 01000000 00', [(1, 0)]), ('two', '01 02000000 09000000 00 0a000000 00', [(9, 0), (10, 0)])]:
+    got = s5data.parse_labels(label_stream[:at] + bytes.fromhex(sort) + label_stream[at + 5:])
+    check('sorted by ' + name, got, (plain[0], plain[1], want))
+
 names, entries = s3data.read(s16('S3DATA.DBF'))
 check('s3 labels', names, ['Name:', 'Home:', 'Work:', 'Fax:', 'Address:', 'Notes:'])
 check('s3 entries', entries, [
@@ -44,6 +56,17 @@ check('s3 entries', entries, [
     {'Name:': 'Zo', 'Fax:': '555 1234'}])
 check('s3 added', s3data.read(s16('S3EDIT.DBF'))[1][3],
       {'Name:': 'Dee Added', 'Work:': '01632 960123', 'Address:': '7 New Road\nTruro', 'Notes:': 'Added by script.'})
+
+# FFFF ends a Series 3 file when only FF follows; otherwise it's damage, and reported.
+import contextlib, io
+def entries_and_warning(b):
+    with contextlib.redirect_stderr(io.StringIO()) as err: found = sum(t == 1 for t, _ in s3data.records(b))
+    return found, 'damaged' in err.getvalue()
+whole = open(s16('S3DATA.DBF'), 'rb').read()
+check('s3 whole', entries_and_warning(whole), (3, False))
+check('s3 flash', entries_and_warning(whole + b'\xff' * 50), (3, False))
+check('s3 mark in the middle', entries_and_warning(whole[:257] + b'\xff\xff' + whole[259:]), (1, True))
+check('s3 cut short', entries_and_warning(whole[:290]), (1, True))
 
 print('ok' if not failures else '%d failures' % failures)
 sys.exit(1 if failures else 0)

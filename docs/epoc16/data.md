@@ -20,7 +20,9 @@ format is unrelated.
 ## Records
 
 From the header on: u16 word (low 12 bits length, high 4 bits type), then the data.
-`FFFF` is unwritten Flash and ends the file. **Verified.**
+`FFFF` is unwritten Flash and ends the file. **Verified.** Everything after it should then be
+`FF` too. If it isn't, or a record's length runs past the end, treat the file as damaged and say
+so: there may be entries after that point, and saving would remove them.
 
 | Type | Holds | Status |
 | --- | --- | --- |
@@ -62,6 +64,16 @@ descriptive record, replacing only subrecord 4 (the labels), and keep each label
 bytes (with its telephone symbol) while the label isn't renamed. New files can take the
 descriptive record Data wrote for `S3DATA.DBF`. Save every value as text; a multi-line
 value gets one field per line. At most 32 label lines; entries up to 4,095 bytes.
+
+These rules are for files made by Data, whose field types are all 3 (string). Databases made by
+OPL programs need more care. No genuine one was available, so this follows from the layout and
+is **Open**:
+
+- **Number fields.** Keeping the field types while saving every value as text scrambles the file,
+  because the types say how to read each value. Write each value as its own type, or write
+  string types for every field; the program that made the file may not read the second.
+- **Record types 4 to 15.** Keep them, or don't save over the file.
+- **More values than labels.** An entry can hold them. Keep them, or don't save over the file.
 
 Checks (**Verified**):
 

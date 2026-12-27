@@ -11,9 +11,11 @@ def records(b):
     o = struct.unpack_from('<H', b, 18)[0]
     while o + 2 <= len(b):
         w = struct.unpack_from('<H', b, o)[0]
-        if w == 0xFFFF: break
         n = w & 0x0FFF
+        if w == 0xFFFF and not b[o:].strip(b'\xff'): return   # unwritten Flash
+        if w == 0xFFFF or o + 2 + n > len(b): break
         yield w >> 12, b[o + 2:o + 2 + n]; o += 2 + n
+    if o < len(b): print('warning: damaged from byte %d; anything after it was not read' % o, file=sys.stderr)
 
 def labels(desc):
     o = 0
