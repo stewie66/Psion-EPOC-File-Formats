@@ -33,9 +33,23 @@ means the file is password protected.
 | --- | --- |
 | `0x10000089` | application id `0x10000088`, then "Sheet.app" |
 | `0x1000011D` | workbook (below) |
-| `0x1000011F` | Sheet's view state (cursor, zoom); not decoded |
-| `0x10000121` | graphs: u8 2, cardinality count, then not decoded |
+| `0x1000011F` | Sheet's [view state](#view-state) |
+| `0x10000121` | [graphs](#graphs) |
 | `0x10000105` | page setup, as in Word ([word.md](word.md#page-setup)) |
+
+
+## View state (stream `0x1000011F`)
+
+| Field | Content |
+| --- | --- |
+| u8 | 2 |
+| u32, u32 | the cursor's row and column, from 0 |
+| u8 | 1 if the file was left in Graph view, 0 if it was left showing the cells |
+| rest | not decoded (zoom and scroll position are likely here) |
+
+The Graph view byte is 1 in the three samples in `samples/epoc32/sheet/`, saved from Graph
+view, and 0 in worksheets left showing their cells, including one that has a graph. Which graph
+is on show when a file has several is not known.
 
 
 ## Workbook (stream `0x1000011D`)
@@ -316,8 +330,15 @@ Decoded from graphs made in Sheet on an emulated 5mx with known data (A1:C5: Fru
 Cost; four rows), each saved with a different type and title (Graph view's Menu key opens
 Graph settings), and checked against the genuine files' graphs (Running Log, WB-150,
 WB-172, and centiles with five). The samples are
-`samples/epoc32/sheet/Fruit_graph`, `Fruit_pie` and `Fruit_line`. Graph writing is not
+`samples/epoc32/sheet/Fruit_graph`, `Fruit_pie` and `Fruit_line`. Making a new graph is not
 specified: keep a file's graph bytes and add a new workbook after the old one.
+
+**A graph refers to cells by fixed row and column numbers.** If a writer inserts or deletes rows
+or columns, it must change the graph's ranges too, or the graph shows the wrong cells. Ranges are
+a fixed size, so they can be changed where they are: the x axis's category labels, both copies of
+each series' range (keep the second one row later if it was) and an XY graph's x values. The
+ranges are verified for reading; a file changed this way has not been opened in Sheet, and no
+sample has an XY graph.
 
 Graph stream `0x10000121`: u8 2, cardinality (the number of graphs), u8 0, then a u32
 offset for each graph. A graph:
@@ -391,7 +412,7 @@ independent recalculation in every cell. Making it showed:
 
 ## Open questions
 
-- Graphs: what's known is above; The view state (`0x1000011F`), page breaks and frozen
+- Graphs: what's known is above. The rest of the view state (`0x1000011F`), page breaks and frozen
   panes in the grid section, and the worksheet's last section are not decoded. psiconv's
   layout for frozen panes doesn't match the files; none of the 22 had panes frozen.
 - Integer, number, text and range names were not in any sample.

@@ -136,6 +136,12 @@ formatted text inside Agenda entries.
 See [sheet.md](sheet.md). Viewing an embedded Sheet needs only the stored cell values:
 each formula cell also stores its result.
 
+A Sheet can be embedded while showing its graph. Check the Graph view byte in its
+[view state](sheet.md#view-state), and draw the graph rather than the cells when it is 1. Psion's
+example report (not included) has two embedded Sheets with graphs: the one with 1 has a space the
+shape of a graph (381 × 142.9 points), and the one with 0 has the size of its cells. How Word
+itself draws them has not been compared.
+
 ## Sketch
 
 Stream `0x1000007D`: eight u16 and a zero u16, a bitmap, then u16 horizontal and

@@ -41,9 +41,10 @@ Data application and the original Series 3 Agenda.
 | 1 | Data record (one entry) **V** |
 | 2 | Field information **V** |
 | 3 | Descriptive record: subrecords framed exactly like records **V** |
-| 4 to 15 | Application-specific (OPL programs); skip **P** |
+| 4 to 15 | Application-specific (OPL programs); skip when reading, keep when writing **P** |
 
-On Flash media, unwritten space reads `FF`: stop at a type/length word of `FFFF`. **V**
+On Flash media, unwritten space reads `FF`: stop at a type/length word of `FFFF`. **V** If
+anything but `FF` follows, the file is damaged rather than finished: say so, and don't save over it.
 
 ### Editing in place
 
