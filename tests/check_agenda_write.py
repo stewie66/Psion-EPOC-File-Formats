@@ -12,6 +12,7 @@ from psion_agenda_write import Agenda
 from sibo_dbf import Record
 
 day = dt.date(2027, 2, 1)
+EXCEPT = [day, dt.date(2027, 8, 2), dt.date(2027, 8, 30)]
 agenda = Agenda(ROOT / "samples/epoc32/agenda/S5_BLANK")
 work = agenda.add_list("Work", sort=1)
 agenda.add(type="timed", date=day, start="09:00", end="10:00", text="Timed", alarm=(1, "18:00", "Chimes"))
@@ -20,8 +21,8 @@ agenda.add(type="event", date=day, end_date=dt.date(2027, 2, 3), text="Event", s
 agenda.add(type="anniversary", date=day, start_year=1987, show=3, text="Anniversary")
 agenda.add(type="to-do", due=day, list=work, priority=3, text="To-do", crossed_out=day)
 agenda.add(type="timed", date=day, start="11:00", end="12:00", text="",
-           formatted=[[("One ", ()), ("bold", ("bold",)), (" word", ())]],
-           repeat={"type": "weekly", "days": [0, 6], "week_starts": 6, "every": 2, "except": [day]})
+           formatted=[[("One ", ()), ("bold", ("bold",)), (" word", ())], [("Line two", ())]],
+           repeat={"type": "weekly", "days": [0, 6], "week_starts": 6, "every": 2, "except": EXCEPT})
 with tempfile.TemporaryDirectory() as folder:
     path = pathlib.Path(folder) / "Written"
     path.write_bytes(agenda.to_bytes())
@@ -35,7 +36,8 @@ assert entries["Long " * 60]["symbol"] == "N"
 assert entries["Event"]["end"] == dt.date(2027, 2, 3)
 assert entries["Anniversary"]["baseYear"] == 1987
 assert entries["To-do"]["list"] == work and entries["To-do"]["priority"] == 3
-assert entries["One bold word"]["repeat"]["exceptions"] == [day]
+# One paragraph, and exceptions by the low byte of the day number: 0x4400 comes before 0x432E.
+assert entries["One bold word\x07Line two"]["repeat"]["exceptions"] == [EXCEPT[2], EXCEPT[0], EXCEPT[1]]
 
 agenda.add(type="timed", date=day, start="09:00", end="10:00", text="", crossed_out=True, alarm=(0, "09:00", "Rings"))
 try:

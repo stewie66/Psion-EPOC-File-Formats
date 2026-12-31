@@ -159,7 +159,7 @@ Display-as: 0 none, 1 base year, 2 elapsed years, 3 both.
 | forever | u8 | non-zero: no end |
 | type extra | below |  |
 | has exceptions | u8 |  |
-| exceptions | cardinality count, then Date each | only if flag non-zero |
+| exceptions | cardinality count, then Date each, in the order below | only if flag non-zero |
 
 | Type | Extra fields | Bit meaning |
 | --- | --- | --- |
@@ -176,6 +176,8 @@ in Agenda; `S5_TYPED` holds weekly and yearly by date.
 **Invalid values make Agenda reject the whole file** with the message *Corrupt*. Seen
 for a weekly first-day byte of 0, 3, 6, 7 or 128, a weekly days byte of 0, and a
 monthly date mask of 0. Values 1, 2, 4, 32 and 64 were accepted as the first day.
+
+**Order of the exception dates:** by the **low byte** of the day number, then the high byte, not by date. Agenda on the emulated 5mx writes them in this order (dates removed there in 2027 were stored as 0x4400, 0x4415, 0x442A, 0x4335, 0x4351, 0x43E4, 0x43EB) and relies on it when looking them up. In plain date order some excluded dates still appear once the list crosses a multiple of 256 days, such as 30 August 2027. The same file with the dates in low-byte order excluded every one. Readers should accept any order.
 
 ### Occurrence rules
 
@@ -381,6 +383,8 @@ original start date.
 Start from a template: a blank Agenda file created on the target Psion. It supplies the settings streams, formatting layers, default to-do lists and the right version number. [`samples/epoc32/agenda/S5_BLANK`](../../samples/README.md#epoc32-agenda) is one from an English ROM 1.01(145).
 
 Do not use a file that already holds data as a template unless every old cluster, to-do list entry and text stream is removed. Replacing only the indexes leaves the old entries inside the file.
+
+**Write one paragraph per entry.** Divide lines with a line break (0x07), and use the paragraph mark (0x06) only at the end. Text holding a second paragraph, inline or in its own stream, shows in Week view, but opening its day in Day view closed Agenda on the emulated 5mx (E32USER-CBase 21).
 
 **Never write an alarm on a crossed-out entry.** Agenda on the 5mx did not open a file with both attributes 0x0001 and 0x0010 on one entry, though every field was valid. When you cross out an entry with an alarm it says "Crossed out entries cannot have alarms. The alarm will be cancelled". Every other mix of repeat, crossed out, year view, alarm, symbol and tentative opened, for every entry type.
 
