@@ -24,7 +24,7 @@ file from its first bytes.
 
 | Format | EPOC16 | EPOC32 |
 | --- | --- | --- |
-| Agenda | Read and write; checked on emulated Series 3, 3a and 3c | Read and write; checked on emulated Series 5 and Series 7 |
+| Agenda | Read and write; checked on emulated Series 3, 3a, 3c and 3mx | Read and write; checked on emulated Series 5, 5mx and Series 7 |
 | Data | Read and write; checked on an emulated 3a | Read and write; checked on an emulated 5mx and with files from a real Series 5 |
 | Word | Read and write; checked on an emulated 3a | Read and write; checked on an emulated 5mx and a real netBook |
 | Sheet | Read and write, including formulas; checked on an emulated 3a | Read and write, including formulas; graphs read only; checked on an emulated 5mx |
@@ -45,7 +45,7 @@ end of each format document. **Most testing used emulators**: work on copies of 
 | [samples/](samples/README.md) | Files made on emulators and a real Series 5, with their expected contents |
 | [tools/epoc16/](tools/epoc16), [tools/epoc32/](tools/epoc32) | Reference readers and writers in Python 3 (standard library) |
 | [tools/emulator/](tools/emulator) | Scripts that drive the Psion emulator to make samples and check written files |
-| [tests/](tests) | `run_all.sh` runs every tool on every sample; `check_samples.py` checks Data values |
+| [tests/](tests) | `run_all.sh` runs every tool on every sample; `check_samples.py` checks Data values; `check_agenda_write.py` checks the EPOC32 Agenda writer |
 | [AGENTS.md](AGENTS.md) | Rules for coding agents building importers and exporters |
 
 ## Quick start

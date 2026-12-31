@@ -22,7 +22,8 @@ document, then read that generation's container document before the application'
   for one bad value (Agenda repeat masks and week starts; Word paragraph runs; Sheet
   formula and name order).
 - EPOC32 Agenda: store text over 128 bytes in its own stream; day-note alarms use base
-  0xFFFF; replace the euro sign for an early Series 5.
+  0xFFFF; replace the euro sign for an early Series 5;
+  never write an alarm on a crossed-out entry.
 - EPOC16 Agenda: a repeat record points at its entry by file offset; recalculate if records
   move. Limit Series 3a titles to 254 characters.
 - Password-protected documents and memos: detect, report and preserve byte for byte. Do not

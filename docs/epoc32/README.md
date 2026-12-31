@@ -9,7 +9,7 @@ Start with the container, then the application.
 | Document | Covers | Reference code |
 | --- | --- | --- |
 | [container.md](container.md) | Permanent and direct file stores, UIDs, checksums, cardinality, text, dates | `tools/epoc32/psion_agenda.py`, `storecore.py` |
-| [agenda.md](agenda.md) | Agenda: entries, repeats, alarms, to-do lists, import and export to calendars | `psion_agenda.py`, `psion_agenda_rewrite.py` |
+| [agenda.md](agenda.md) | Agenda: entries, repeats, alarms, to-do lists, import and export to calendars | `psion_agenda.py`, `psion_agenda_write.py`, `psion_agenda_rewrite.py` |
 | [data.md](data.md) | Data: the DBMS database, labels, records, memos, field formatting and embedded objects | `s5data.py`, `data_records.py` |
 | [data-notes.md](data-notes.md) | Data: the working notes and evidence behind data.md | |
 | [word.md](word.md) | Word: text, formatting, styles, page setup, fields, writing rules | `psion_objects.py` (reading) |

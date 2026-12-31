@@ -14,8 +14,9 @@ described in [container.md](container.md).
 | **O** | Open: unknown or untested |
 
 Emulated machines: Series 3a (ROM 3.40f) for nearly everything, Series 3c (ROM 5.20f)
-for compatibility. **Nothing has been tested on real hardware. The 3mx and Siena were
-not tested.** The published description (AGENDA3A.FMT) calls itself incomplete.
+for compatibility, and Series 3mx (ROM 6.16f) for a native blank file and script-written
+files using every entry type and option. **Nothing has been tested on real hardware. The
+Siena was not tested.** The published description (AGENDA3A.FMT) calls itself incomplete.
 
 All integers are little-endian. `byte` is 8 bits, `word` 16, `long` 32. A **qstr** is
 a length byte followed by that many characters. A **cstr** ends with a zero byte.
@@ -65,7 +66,7 @@ reader stops at a type/length word of `FFFF`.
 | 5 | Repeat information | one per repeating entry | V |
 | 6 | Anonymous data | | P |
 | 7 | Reserved | | P |
-| 8 | Entry codes (3c, Siena) | 0 or 1 | V (empty only) |
+| 8 | Entry codes (3c, 3mx, Siena) | 0 or 1 | V |
 | 9 | To-do list definition | one per list | V |
 | 10 | Memo styles | present once memos have been edited on the machine | V |
 | 11 | To-do list order | 1 | V |
@@ -74,7 +75,8 @@ reader stops at a type/length word of `FFFF`.
 | 14 | Print settings | 0 or 1 | P |
 | 15 | Incomplete | | P |
 
-A new blank file holds only types 9, 11, 12 and 13 (227 bytes on the 3a). **V**
+A new blank file holds only types 9, 11, 12 and 13 (227 bytes on the 3a). A 3mx blank file
+also holds a type 8 record with the built-in entry codes, and is 322 bytes. **V**
 
 ## 3. Values shared by entries
 
@@ -99,7 +101,11 @@ An ordinary new entry is `1B`. Bits 5 to 7 are zero.
 writes `D` for day entries, `A` for anniversaries and `T` for to-dos by default. **V**
 When a 3c opened and saved such a file it changed those defaults to `00`, left a
 custom `M` unchanged, and added an empty type 8 record. The 3a then opened that file
-normally. **V**
+normally. **V** A 3mx blank file also has `00` as its default symbols. **V**
+
+**Crossed out with an alarm:** a 3mx keeps the alarm block when an entry with an alarm is
+crossed out, but no longer shows the bell. **V** The Series 5mx is different: it cancels the
+alarm, and won't open a file that has both.
 
 **Style** (byte): bit 0 bold, bit 1 underline, bit 5 italic. **V** (Memo styles use a
 different bit order; see section 8.)
@@ -259,8 +265,8 @@ code; Agenda's behaviour was not checked. **O**
 | 1 | byte | List code, referenced by to-dos | V |
 | 2 | 17 bytes | Name, cstr, at most 16 characters. Bytes after the zero may be leftovers | V |
 | 19 | byte | Copy of the list code | V |
-| 20 | byte | Bits 0-3 highest priority shown in other views; bits 4-5 sort: 0 date, 1 priority, 2 manual; bit 6 show crossed out in To-do view; bit 7 in other views | P (a new list holds `E1`) |
-| 21 | byte | Bit 0 numbered priorities; bit 1 show in other views; bit 2 dated by default; bit 3 always set | P |
+| 20 | byte | Bits 0-3 highest priority shown in other views; bits 4-5 sort: 0 date, 1 priority, 2 manual; bit 6 show crossed out in To-do view; bit 7 in other views | Bits 4 to 6 V on the 3mx, the rest P (a new list holds `E1`) |
+| 21 | byte | Bit 0 number the entries by position (`1.`) instead of showing priorities (`[1]`) (V on the 3mx); bit 1 show in other views; bit 2 dated by default; bit 3 always set | P |
 | 22 | word | Day view position | P |
 | 24 | byte | Days of warning | P |
 | 25 | byte | Default symbol | V |
@@ -270,7 +276,11 @@ code; Agenda's behaviour was not checked. **O**
 | 30 | 10 bytes | Alarm sound | P |
 | 40 | byte, byte | Style, zero | P |
 
-The 3c's class setting has no known location. **O**
+The class setting (open, restricted, private) of the 3c and 3mx belongs to the entry code,
+not the list or the entry: see [type 8](#type-8-entry-codes-v).
+
+A 3mx list sorted by date showed undated to-dos first, then the others by date (by the date
+they are shown from, when that is earlier than the due date), then crossed-out ones. **V**
 
 ### Type 11: list order **V**
 
@@ -337,8 +347,8 @@ the idea by writing an HTML page. This does not reproduce Psion page layout.
 
 ## 9. Other descriptive records
 
-Types 12, 13, 14 and 8 hold **subrecords**, framed exactly like records
-(`type << 12 | length`). Type 8 starts with a version byte (0) before its subrecords.
+Types 12, 13 and 14 hold **subrecords**, framed exactly like records
+(`type << 12 | length`). Type 8 has its own layout, below.
 An importer can ignore all of this; an exporter should keep it unchanged.
 
 ### Type 13: preferences
@@ -354,11 +364,24 @@ An importer can ignore all of this; an exporter should keep it unchanged.
 
 The reference writer reads only the symbols and default display times.
 
-### Type 8: entry codes **P**
+### Type 8: entry codes **V**
 
-Per subrecord: byte symbol, byte (bits 0-3 description length, bits 4-7 class: 0
-default, 1 open, 2 restricted, 3 private), then the description. Only an empty record
-was observed. **O**
+A version byte (0), then the codes one after another **without** subrecord framing: byte
+symbol, byte (bits 0-3 description length, bits 4-7 class: 0 default, 1 open, 2 restricted,
+3 private), then the description. A 3c wrote only the version byte. An English 3mx's blank
+file holds:
+
+| Symbol | Description | Class |
+| --- | --- | --- |
+| B | Birthday | private |
+| C | Phone call | open |
+| H | Holiday | restricted |
+| L | Leisure | private |
+| M | Meeting | open |
+| P | Public Holiday | open |
+| T | Travel | open |
+
+An entry uses a code by holding its symbol, so this is where an entry's class comes from.
 
 ### Type 12 (view state) and type 14 (printing) **P**
 
@@ -407,7 +430,7 @@ crossing midnight must be split.
 
 ## 12. Open questions
 
-Real hardware; 3mx and Siena; entry-code and class details; view, busy-view and print
+Real hardware; Siena; how an entry-code class affects printing or synchronising; view, busy-view and print
 settings; type 15; manual to-do ordering; weeks starting on days other than Monday;
 alarm sound bytes 1 and 16; memo outline levels, custom styles and very long memos; very large
 files.
