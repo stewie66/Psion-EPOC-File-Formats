@@ -50,6 +50,8 @@ Emulated Series 5mx ROM 1.05(260), 31 December 2026, files written by `psion_age
 | Every mix of repeat, crossed out, year view, alarm, symbol and tentative, for each entry type | Opens, except crossed out with an alarm |
 | Crossed out **and** alarm on one entry | Agenda does **not open** the file. Crossing out an entry with an alarm in Agenda warns that the alarm will be cancelled |
 | Alarms ringing | Not tested |
+| Entry text with two paragraphs (0x06), inline and in its own stream | Week view shows it; Day view **crashes** (E32USER-CBase 21). With a line break (0x07) instead, both work |
+| Exception dates in date order, low-byte order and descending order | Only low-byte order excludes every date; seven dates removed in Agenda were stored in that order |
 
 ### Data
 

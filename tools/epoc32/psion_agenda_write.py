@@ -1,4 +1,4 @@
-"""Writes entries into a blank EPOC32 (Series 5, 5mx, 7) Agenda file.
+"""Writes entries into an EPOC32 (Series 5, 5mx, 7) Agenda file, which is usually a blank one.
 
 The layouts are described in docs/epoc32/agenda.md. Use it from Python:
 
@@ -73,7 +73,9 @@ def repeat(r, start):
         out += bytes(mask(d for w, d in r["days"] if w == week) for week in range(5))
     elif kind == 6:
         out += bytes([r["week"], r["day"]])
-    skipped = sorted(r.get("except", []))
+    # Agenda finds excluded dates by the low byte of the day number first, so it misses some of them
+    # in any other order.
+    skipped = sorted(r.get("except", []), key=lambda d: (day(d) & 0xFF, day(d)))
     out += bytes([bool(skipped)])
     if skipped:
         out += card(len(skipped)) + b"".join(struct.pack("<H", day(d)) for d in skipped)
@@ -106,7 +108,9 @@ def markup(paragraphs):
 
 
 class Agenda:
-    """Entries are dicts: type, text, and the options read by `_entry`."""
+    """Entries are dicts: type, text, and the options read by `_entry`.
+
+    Instead of text, `formatted` can hold lines, each a list of (text, formats)."""
 
     def __init__(self, template, changed=dt.datetime(2027, 1, 1, 12, 0)):
         self.store = s = Store(template)
@@ -125,6 +129,9 @@ class Agenda:
         model.raw(4)
         self.model = [model.u32() for _ in range(8)]
         self.lists = idlist(s.stream(self.model[0]))
+        if any(idlist(s.stream(n)) for n in self.lists):
+            raise ValueError("the template already has to-dos")
+        self.clusters = idlist(s.stream(self.model[2]))  # Other entries are kept.
         self.uid = R(s.stream(self.model[4])).u32()
         self.changed = struct.pack("<HH", day(changed.date()), changed.hour * 60 + changed.minute)
         self.entries = []
@@ -188,15 +195,16 @@ class Agenda:
                 raise ValueError("alarm is too long after the start")
             body += desc(sound) + struct.pack("<I", before)
 
-        paragraphs = e.get("formatted")
-        text = "\n".join("".join(t for t, _ in p) for p in paragraphs) if paragraphs else e["text"]
-        raw = text.encode("cp1252").replace(b"\n", b"\x06") + b"\x06"
+        # Lines are divided by line breaks. A second paragraph crashes Agenda's Day view.
+        pieces = [piece for line in e.get("formatted", ()) for piece in (("\n", ()), *line)][1:]
+        text = "".join(t for t, _ in pieces) if pieces else e["text"]
+        raw = text.encode("cp1252").replace(b"\n", b"\x07") + b"\x06"
         if len(raw) <= 129:
             attributes |= INLINE
-            body += b"\1\0" + (b"\1" + markup(paragraphs) if paragraphs else b"\0") + plain(raw)
+            body += b"\1\0" + (b"\1" + markup([pieces]) if pieces else b"\0") + plain(raw)
         else:
             # Agenda crashes if long text is kept inline.
-            assert not paragraphs, "long text can't be formatted"
+            assert not pieces, "long text can't be formatted"
             parts = struct.pack("<II6I", 4, 0x1000005C, 0x10000063, 0, 0x10000065, 0, 0x10000066, 0)
             body += b"\0" + struct.pack(
                 "<I", self._add_stream(parts + struct.pack("<I", 0x10000064) + plain(raw)))
@@ -226,7 +234,7 @@ class Agenda:
                             SHARING[e.get("sharing", "open")], 0, 0) + self.changed + body)
 
     def to_bytes(self):
-        clusters, recent, orders = [], {}, {n: [] for n in self.lists}
+        clusters, recent, orders = list(self.clusters), {}, {n: [] for n in self.lists}
         for category in (0, 1, 2):
             chosen = [e for e in self.entries if category == (
                 0 if e["type"] == "to-do" else 1 if e.get("repeat") or e["type"] == "anniversary" else 2)]
