@@ -239,6 +239,20 @@ def decode_todo_list(rec):
             "raw": d.hex()}
 
 
+def decode_entry_codes(rec):
+    """Entry codes: a version byte, then symbol, class and description, with no subrecord framing."""
+    r = Reader(rec.data)
+    if r.byte() != 0:
+        raise FormatError("unknown entry code version")
+    out = []
+    while r.p < len(rec.data):
+        symbol, b = r.byte(), r.byte()
+        out.append({"symbol": bytes([symbol]).decode(ENCODING),
+                    "class": {0: "default", 1: "open", 2: "restricted", 3: "private"}.get(b >> 4, b >> 4),
+                    "description": r.take(b & 15).decode(ENCODING)})
+    return out
+
+
 def decode_memo_styles(rec):
     """The memo style record: Word style (80-byte) and emphasis (28-byte) definitions."""
     r = Reader(rec.data)
@@ -327,8 +341,7 @@ def read(raw):
                 if rec.type == MEMO_STYLES:
                     out["memo_styles"] = decode_memo_styles(rec)
                 if rec.type == ENTRY_CODES_REC:
-                    for code, v in subrecords(rec.data[1:]):
-                        out["entry_symbols"].append({"subrecord_type": code, "raw": v.hex()})
+                    out["entry_symbols"] = decode_entry_codes(rec)
                 out["other_records"].append({"offset": rec.offset, "type": rec.type, "raw": rec.data.hex()})
         except (FormatError, UnicodeError, IndexError) as exc:
             out["warnings"].append(f"offset {rec.offset} type {rec.type}: {exc}")

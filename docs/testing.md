@@ -42,6 +42,15 @@ emulator driven with Playwright), 3 and 9 December 2026, for Agendex.
 | Entry deleted on the 5mx, file saved | Removed from the file, no deleted record left |
 | New entries on the 5mx | Carry extended data (attribute 0x1000) |
 
+Emulated Series 5mx ROM 1.05(260), 31 December 2026, files written by `psion_agenda_write.py`.
+
+| Test | Result |
+| --- | --- |
+| Nine files, 351 entries: every entry type, repeat type, option and alarm sound, inline formatting, text of 127 to 1,500 characters | Read back exactly, and all open in Agenda; the main dates and views were checked |
+| Every mix of repeat, crossed out, year view, alarm, symbol and tentative, for each entry type | Opens, except crossed out with an alarm |
+| Crossed out **and** alarm on one entry | Agenda does **not open** the file. Crossing out an entry with an alarm in Agenda warns that the alarm will be cancelled |
+| Alarms ringing | Not tested |
+
 ### Data
 
 Emulated Series 5mx ROM 1.05(260) and a real Series 5, 2 to 6 December.
@@ -105,6 +114,9 @@ Command-line builds of the emulator cores, 30 November.
 | Series 3a | *Save as* of the script file | All entries identical; repeat positions rewritten |
 | Series 3a | Titles | 254 characters typed and displayed; a 255-character scripted title did not display |
 | Series 3c ROM 5.20f | Open `S3A_SCRIPT.AGN`, add an entry, save | Opened; saved as `S3C_SAVED.AGN` with default symbols changed to 0 and an entry-code record added. The 3a then opened it |
+| Series 3mx ROM 6.16f (31 December 2026) | Blank agenda | 322 bytes; a type 8 record holds seven entry codes |
+| Series 3mx | Eight script-written files, 232 entries: every mix of repeat, crossed out, year view, alarm and memo, styles, styled memos, seven lists | Read back exactly, and all open in Agenda; the main dates and views were checked |
+| Series 3mx | Cross out an entry with an alarm, save | The alarm block is kept, the bell is not shown |
 | Series 3 ROM 1.91f | Create appointments, day notes, to-dos and all six repeat types; blank file; script-written files | Decoded as entered; 45-byte blank file; script-written entries displayed |
 | Reference code | 60,000 randomly corrupted files | No unexpected exceptions |
 

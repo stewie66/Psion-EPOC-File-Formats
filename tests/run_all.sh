@@ -11,6 +11,7 @@ for f in samples/epoc32/agenda/*; do
   python3 tools/epoc32/psion_agenda.py "$f" > /dev/null
   python3 tools/epoc32/psion_agenda_rewrite.py "$f" "$out/rewritten" > /dev/null
 done
+python3 tests/check_agenda_write.py
 python3 tools/epoc32/psion_view.py samples/epoc32/agenda/S5_OBJECTS -o "$out/objects" > /dev/null
 
 echo "EPOC32 Sheet"

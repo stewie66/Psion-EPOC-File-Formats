@@ -22,7 +22,7 @@ EPOC16 has no numbered releases; each machine has its own ROM versions.
 | Psion Series 3a | 1993 | All four formats | Emulated, ROM 3.40f (Agenda, Data, Word, Sheet) |
 | Psion Series 3c | 1996 | As the 3a; Agenda adds an entry-code record | Emulated, ROM 5.20f (Agenda) |
 | Psion Siena | 1996 | As the 3a | Not checked |
-| Psion Series 3mx | 1998 | As the 3a | Not checked |
+| Psion Series 3mx | 1998 | As the 3a; Agenda blank files hold built-in entry codes | Emulated, ROM 6.16f (Agenda) |
 | Psion Workabout | 1995 | Uses the same file formats where it has the applications (assumed) | Not checked |
 | Psion MC series laptops, HC industrial range | 1989 to 1991 | EPOC16 machines with different built-in applications | Not covered |
 

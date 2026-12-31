@@ -269,7 +269,7 @@ Verified on the emulated Series 5:
 - **Manual order:** a manual list is displayed in the order of the array, with position numbers. A new entry typed with an existing one selected was stored before it.
 - **Sorted lists:** changing the sort order left the array unchanged. The sorting is done on screen, so the array is **not** the displayed order of a sorted list.
 - **Priority then date** (observed): ascending priority; within priority 1, the dated entry, then the open undated one, then the crossed-out one.
-- **Date then priority** (observed): the dated entry, then open undated entries by priority, then the crossed-out one.
+- **Date then priority** (observed): the dated entry, then open undated entries by priority, then the crossed-out one. On an emulated 5mx a new script-written list showed the **undated** entry first, then the dated ones by start date (due − duration), then the crossed-out one. Every dated entry there was still in the future, so undated entries may sort as if due today (Open).
 - **Ties:** two undated entries of equal priority were not shown in array order. The tie rule, and the order among several dates, are Open.
 - **Other views:** undated to-dos of a list shown in other views appeared on the current day in Week view. Those of Notes did not.
 - **Deleting a list** with entries removed it from the index and removed its entries from the clusters. The deleted-lists stream (model index 2) stayed `00`.
@@ -382,6 +382,8 @@ Start from a template: a blank Agenda file created on the target Psion. It suppl
 
 Do not use a file that already holds data as a template unless every old cluster, to-do list entry and text stream is removed. Replacing only the indexes leaves the old entries inside the file.
 
+**Never write an alarm on a crossed-out entry.** Agenda on the 5mx did not open a file with both attributes 0x0001 and 0x0010 on one entry, though every field was valid. When you cross out an entry with an alarm it says "Crossed out entries cannot have alarms. The alarm will be cancelled". Every other mix of repeat, crossed out, year view, alarm, symbol and tentative opened, for every entry type.
+
 For repeats, write exactly one first-day bit (use Monday = 1 if the source has none), never an empty days or date mask, and set the start date to the first date the rule matches.
 
 1. Load every template stream, keyed by TOC index.
@@ -412,6 +414,7 @@ These are in [`tools/epoc32/`](../../tools/epoc32).
 | --- | --- |
 | `psion_agenda.py` | reads the container, to-do lists, clusters, entries, external notes and alarms |
 | `psion_agenda_rewrite.py` | rebuilds the container and checks that it reads back identically |
+| `psion_agenda_write.py` | writes new entries and to-do lists of every type into a blank file |
 | `psion_objects.py`, `psion_sheet.py`, `psion_view.py` | embedded objects: read, view, print, PDF ([objects.md](objects.md)) |
 
 ### What has been checked
